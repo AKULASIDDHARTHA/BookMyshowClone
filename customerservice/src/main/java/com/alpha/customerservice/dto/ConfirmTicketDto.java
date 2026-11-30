@@ -19,8 +19,9 @@ public class ConfirmTicketDto {
     private String customer;
     private String customerNo;
     private long showId;
+   
 
-    public long getShowId() {
+	public long getShowId() {
         return showId;
     }
 

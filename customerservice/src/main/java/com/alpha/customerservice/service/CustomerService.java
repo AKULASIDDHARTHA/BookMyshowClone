@@ -1,6 +1,7 @@
 package com.alpha.customerservice.service;
 
 import java.time.Duration;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
@@ -32,6 +33,7 @@ import com.alpha.customerservice.exception.CustomerNotFoundException;
 import com.alpha.customerservice.exception.SeatNotAvailableException;
 import com.alpha.customerservice.exception.SeatNotFoundException;
 import com.alpha.customerservice.exception.ShowNotFoundException;
+import com.alpha.customerservice.exception.TicketCancellationException;
 import com.alpha.customerservice.exception.TicketNotFoundException;
 import com.alpha.customerservice.repository.CustomerRepository;
 import com.alpha.customerservice.repository.TicketRepository;
@@ -402,7 +404,10 @@ public ConfirmTicketDto bookSeats(long customerId, long showId, List<String> sea
 	                    dto.getLanguage(),
 	                    LocalDateTime.now(),
 	                    true,
-	                    dto.getShowId()
+	                    dto.getShowId(),
+	                    custId
+	                   
+	                    
 	            );
 
 	            Ticket savedTicket = ticketRepo.save(ticket);
@@ -471,7 +476,6 @@ public ConfirmTicketDto bookSeats(long customerId, long showId, List<String> sea
 	public List<SeatDto> cancelSeatSelection(long custId) {
 
 	    String customer = "customer:" + custId;
-
 	    // 1. Get all locked seat keys from Redis
 	    Set<String> keys = redisTemplate.keys("lockseat:*");
 
@@ -481,13 +485,9 @@ public ConfirmTicketDto bookSeats(long customerId, long showId, List<String> sea
 	    if (keys != null) {
 
 	        for (String key : keys) {
-
 	            String value = redisTemplate.opsForValue().get(key);
-
 	            if (customer.equals(value)) {
 
-	                // Extract showId from Redis key
-	                // Example: lockseat:502:F6
 	                String[] parts = key.split(":");
 
 	                showId = Long.parseLong(parts[1]);
@@ -497,16 +497,129 @@ public ConfirmTicketDto bookSeats(long customerId, long showId, List<String> sea
 	            }
 	        }
 	    }
-
-	    // 4. Remove confirmation details
 	    redisTemplate.delete("confirmticket:" + custId);
-
-	    // 5. Check whether any locked seats were found
 	    if (showId == null) {
 	        throw new RuntimeException("NO LOCKED SEATS FOUND");
 	    }
-
-	    // 6. Return updated available seats
 	    return availableSeats(showId);
+	}
+
+	public List<Ticket> getTicketPurchaseHistory(long custId) {
+		
+	    List<Ticket> tickets = ticketRepo.findByCustomerId(custId);
+
+	    if (tickets.isEmpty()) {
+	        throw new RuntimeException("NO TICKET HISTORY FOUND");
+	    }
+	    return tickets;
+	}
+
+	public Ticket getTicket(Long id) {
+	    Optional<Ticket> ticketOptional =
+	            ticketRepo.findById(id.intValue());
+	    if (ticketOptional.isEmpty()) {
+	        throw new RuntimeException("TICKET NOT FOUND");
+	    }
+	    return ticketOptional.get();
+	}
+
+	public ResponseStructure<List<Ticket>> getUpcomingTickets(long customerId) {
+
+	    List<Ticket> tickets = ticketRepo.findByCustomerIdAndDateGreaterThanEqual(
+	            customerId, LocalDate.now());
+
+	    if (tickets.isEmpty()) {
+	        throw new TicketNotFoundException("NO UPCOMING TICKETS FOUND");
+	    }
+
+	    ResponseStructure<List<Ticket>> structure = new ResponseStructure<>();
+	    structure.setStatuscode(HttpStatus.OK.value());
+	    structure.setMessage("UPCOMING TICKETS FOUND");
+	    structure.setData(tickets);
+
+	    return structure;
+	}
+	
+	public ResponseStructure<String> getBookingStatus(int ticketId) {
+
+	    Ticket ticket = ticketRepo.findById(ticketId)
+	            .orElseThrow(() -> new TicketNotFoundException("TICKET NOT FOUND"));
+
+	    ResponseStructure<String> structure = new ResponseStructure<>();
+
+	    structure.setStatuscode(HttpStatus.OK.value());
+
+	    if (ticket.isPaymentStatus()) {
+	        structure.setMessage("BOOKING CONFIRMED");
+	        structure.setData("CONFIRMED");
+	    } else {
+	        structure.setMessage("PAYMENT NOT COMPLETED");
+	        structure.setData("PENDING");
+	    }
+
+	    return structure;
+	}
+	
+	public ResponseStructure<Ticket> cancelTicket(int ticketId) {
+
+	    Ticket ticket = ticketRepo.findById(ticketId)
+	            .orElseThrow(() -> new TicketNotFoundException("TICKET NOT FOUND"));
+
+	    if (!ticket.isPaymentStatus() ||
+	            "CANCELLED".equalsIgnoreCase(ticket.getTicketStatus())) {
+	        throw new TicketCancellationException("TICKET CANNOT BE CANCELLED");
+	    }
+
+	    ticket.setTicketStatus("CANCELLED");
+
+	    ticketRepo.save(ticket);
+
+	    ResponseStructure<Ticket> structure = new ResponseStructure<>();
+	    structure.setStatuscode	(HttpStatus.OK.value());
+	    structure.setMessage("TICKET CANCELLED SUCCESSFULLY");
+	    structure.setData(ticket);
+
+	    return structure;
+	}
+	
+	public ResponseStructure<Ticket> getCancellationDetails(int ticketId) {
+
+	    Ticket ticket = ticketRepo.findById(ticketId)
+	            .orElseThrow(() -> new TicketNotFoundException("TICKET NOT FOUND"));
+
+	    ResponseStructure<Ticket> structure = new ResponseStructure<>();
+
+	    structure.setStatuscode(HttpStatus.OK.value());
+
+	    if ("CONFIRMED".equalsIgnoreCase(ticket.getTicketStatus())) {
+	        structure.setMessage("TICKET IS ELIGIBLE FOR CANCELLATION");
+	    } else {
+	        structure.setMessage("TICKET IS ALREADY CANCELLED");
+	    }
+
+	    structure.setData(ticket);
+
+	    return structure;
+	}
+	public ResponseStructure<String> getRefundStatus(int ticketId) {
+
+	    Ticket ticket = ticketRepo.findById(ticketId)
+	            .orElseThrow(() -> new TicketNotFoundException("TICKET NOT FOUND"));
+
+	    if (!"CANCELLED".equalsIgnoreCase(ticket.getTicketStatus())) {
+	        throw new TicketCancellationException("TICKET IS NOT CANCELLED");
+	    }
+
+	    if (ticket.getRefundStatus() == null) {
+	        ticket.setRefundStatus("NOT_INITIATED");
+	        ticketRepo.save(ticket);
+	    }
+
+	    ResponseStructure<String> structure = new ResponseStructure<>();
+
+	    structure.setMessage("REFUND STATUS FETCHED SUCCESSFULLY");
+	    structure.setData(ticket.getRefundStatus());
+
+	    return structure;
 	}
 }

@@ -35,6 +35,7 @@ public class Show {
 	private LocalTime time;
 	private LocalDate date;
 	private Double price;
+	private String status;
 	
 	public Show() {
 		super();
@@ -51,6 +52,14 @@ public class Show {
 		this.theater=theater;
 		this.price=price;
 		this.seats=seats;	
+	}
+	
+	
+	public String getStatus() {
+		return status;
+	}
+	public void setStatus(String status) {
+		this.status = status;
 	}
 	public List<Seat> getSeats() {
 	    return seats;

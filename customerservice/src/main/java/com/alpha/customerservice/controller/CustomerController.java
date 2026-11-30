@@ -95,10 +95,59 @@ public class CustomerController {
     @DeleteMapping("/customer/cancelSeatSelection")
     public ResponseEntity<List<SeatDto>> cancelSeatSelection(
             @RequestParam long custId) {
-
         List<SeatDto> result =
                 customerservice.cancelSeatSelection(custId);
 
         return ResponseEntity.ok(result);
     }	
+    
+    @GetMapping("customer/ticketpurchase/history")
+    public ResponseEntity<List<Ticket>> purchaseHistory(@RequestParam Long custId) {
+    	 List<Ticket> tickets =
+    	            customerservice.getTicketPurchaseHistory(custId);
+    	    return ResponseEntity.ok(tickets);
+    }
+    @GetMapping("/customer/ticketpurchase/find")
+    public ResponseEntity<Ticket> getTicket(@RequestParam Long id) {
+        Ticket ticket = customerservice.getTicket(id);
+        return ResponseEntity.ok(ticket);
+    }
+    
+    @GetMapping("/customer/ticketpurchase/upcoming")
+    public ResponseEntity<ResponseStructure<List<Ticket>>> getUpcomingTickets(
+            @RequestParam long customerId) {
+
+        ResponseStructure<List<Ticket>> tickets = customerservice.getUpcomingTickets(customerId);
+
+        return ResponseEntity.ok(tickets);
+    }
+    
+    @GetMapping("/customer/ticketpurchase/status")
+    public ResponseEntity<ResponseStructure<String>> getBookingStatus(
+            @RequestParam int ticketId) {
+
+        return ResponseEntity.ok(customerservice.getBookingStatus(ticketId));
+    }
+    
+    @DeleteMapping("/customer/ticket/cancel")
+    public ResponseEntity<ResponseStructure<Ticket>> cancelTicket(
+            @RequestParam int ticketId) {
+
+        return ResponseEntity.ok(customerservice.cancelTicket(ticketId));
+    }
+    
+    @GetMapping("/customer/ticket/cancellation/details")
+    public ResponseEntity<ResponseStructure<Ticket>> getCancellationDetails(
+            @RequestParam int ticketId) {
+
+        return ResponseEntity.ok(
+                customerservice.getCancellationDetails(ticketId));
+    }
+    
+    @GetMapping("/customer/ticket/refund/status")
+    public ResponseEntity<ResponseStructure<String>> getRefundStatus(
+            @RequestParam int ticketId) {
+
+        return ResponseEntity.ok(customerservice.getRefundStatus(ticketId));
+    }
 }

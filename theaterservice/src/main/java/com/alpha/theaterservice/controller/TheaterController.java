@@ -2,6 +2,7 @@ package com.alpha.theaterservice.controller;
 
 import java.time.LocalDate;
 import java.util.List;
+import java.util.Map;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
@@ -183,6 +184,33 @@ public class TheaterController {
       return tser.getShowDetails(theaterid, showid);
   }
   
+  @GetMapping("/theater/show/getAllShows")
+  public ResponseEntity<ResponseStructure<List<Show>>> getAllShows(
+          @RequestParam long theaterId) {
+
+      return ResponseEntity.ok(tser.getAllShows(theaterId));
+  }
+  
+  @PatchMapping("/theater/show/updateStatus")
+  public ResponseEntity<ResponseStructure<Show>> updateShowStatus(
+          @RequestParam long showId,
+          @RequestParam String status) {
+
+      return ResponseEntity.ok(tser.updateShowStatus(showId, status));
+  }
+  
+  @GetMapping("/theater/show/occupancy")
+  public ResponseEntity<ResponseStructure<Map<String, Object>>> getShowOccupancy(
+          @RequestParam long showId) {
+
+      return ResponseEntity.ok(tser.getShowOccupancy(showId));
+  }
+  @GetMapping("/theater/show/seatLayout")
+  public ResponseEntity<ResponseStructure<List<Seat>>> getSeatLayout(
+          @RequestParam long showId) {
+
+      return ResponseEntity.ok(tser.getSeatLayout(showId));
+  }
   
  }
 	

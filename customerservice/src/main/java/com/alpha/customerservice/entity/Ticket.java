@@ -24,8 +24,58 @@
 	    private String language;
 	    private LocalDateTime bookingDate;
 	    private boolean paymentStatus;
-	    
 	    private Long showId;
+	    
+	    private Long customerId;
+	    private String ticketStatus = "CONFIRMED";
+	    private String refundStatus = "NOT_INITIATED";
+
+	    public String getRefundStatus() {
+	        return refundStatus;
+	    }
+
+	    public void setRefundStatus(String refundStatus) {
+	        this.refundStatus = refundStatus;
+	    }
+	    
+	    
+	    
+	    public Ticket(String username, String seatno, LocalTime showtime, String moviename, int screenno,
+				double totalamount, LocalDate date, String language, LocalDateTime bookingDate,boolean paymentStatus,Long showId,Long customerId) {
+			super();
+			this.username = username;
+			this.seatno = seatno;
+			this.showtime = showtime;
+			this.moviename = moviename;
+			this.screenno = screenno;
+			this.totalamount = totalamount;
+			this.date = date;
+			this.language = language;
+			this.bookingDate = bookingDate;
+			this.paymentStatus=paymentStatus;
+			this.showId=showId;
+			this.customerId = customerId;
+		}
+		public Ticket() {
+			super();
+		}
+		
+	    
+	    public String getTicketStatus() {
+	        return ticketStatus;
+	    }
+
+	    public void setTicketStatus(String ticketStatus) {
+	        this.ticketStatus = ticketStatus;
+	    }
+	    
+	    public Long getCustomerId() {
+	        return customerId;
+	    }
+
+	    public void setCustomerId(Long customerId) {
+	        this.customerId = customerId;
+	    }
 
 	    public Long getShowId() {
 	        return showId;
@@ -41,24 +91,7 @@
 		public void setPaymentStatus(boolean paymentStatus) {
 			this.paymentStatus = paymentStatus;
 		}
-		public Ticket(String username, String seatno, LocalTime showtime, String moviename, int screenno,
-				double totalamount, LocalDate date, String language, LocalDateTime bookingDate,boolean paymentStatus,Long showId) {
-			super();
-			this.username = username;
-			this.seatno = seatno;
-			this.showtime = showtime;
-			this.moviename = moviename;
-			this.screenno = screenno;
-			this.totalamount = totalamount;
-			this.date = date;
-			this.language = language;
-			this.bookingDate = bookingDate;
-			this.paymentStatus=paymentStatus;
-			this.showId=showId;
-		}
-		public Ticket() {
-			super();
-		}
+
 		public int getId() {
 			return id;
 		}
@@ -119,7 +152,6 @@
 		public void setBookingDate(LocalDateTime bookingDate) {
 			this.bookingDate = bookingDate;
 		}
-	    
 	    
 	
 	}

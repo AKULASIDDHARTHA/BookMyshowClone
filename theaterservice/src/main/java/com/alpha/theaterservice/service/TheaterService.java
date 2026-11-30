@@ -2,7 +2,9 @@ package com.alpha.theaterservice.service;
 
 import java.time.LocalDate;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 
 import org.apache.catalina.connector.Response;
@@ -493,5 +495,95 @@ public List<Seat> generateSeats(int capacity, Show show) {
 
 		    return new ResponseEntity<>(response, HttpStatus.OK);
 		}
-	
+		
+		public ResponseStructure<List<Show>> getAllShows(long theaterId) {
+
+		    if (!theaterRepo.existsById(theaterId)) {
+		        throw new TheaterNotFoundException("THEATER NOT FOUND");
+		    }
+
+		    List<Show> shows = showRepo.findByTheater_Id(theaterId);
+
+		    if (shows.isEmpty()) {
+		        throw new ShowNotFoundException("NO SHOWS FOUND FOR THIS THEATER");
+		    }
+
+		    ResponseStructure<List<Show>> structure = new ResponseStructure<>();
+
+		    structure.setMessage("SHOWS FETCHED SUCCESSFULLY");
+		    structure.setData(shows);
+
+		    return structure;
+		}
+		public ResponseStructure<Show> updateShowStatus(long showId, String status) {
+
+		    Show show = showRepo.findById(showId)
+		            .orElseThrow(() -> new ShowNotFoundException("SHOW NOT FOUND"));
+
+		    show.setStatus(status);
+
+		    showRepo.save(show);
+
+		    ResponseStructure<Show> structure = new ResponseStructure<>();
+
+		    structure.setMessage("SHOW STATUS UPDATED SUCCESSFULLY");
+		    structure.setData(show);
+
+		    return structure;
+		}
+		
+		public ResponseStructure<Map<String, Object>> getShowOccupancy(long showId) {
+
+		    if (!showRepo.existsById(showId)) {
+		        throw new ShowNotFoundException("SHOW NOT FOUND");
+		    }
+		    List<Seat> seats = seatRepo.findByShow_Id(showId);
+
+		    int totalSeats = seats.size();
+		    int availableCount = 0;
+
+		    for (Seat seat : seats) {
+		        if ("AVAILABLE".equalsIgnoreCase(seat.getStatus())) {
+		            availableCount++;
+		        }
+		    }
+
+		    int bookedCount = totalSeats - availableCount;
+		    double occupancy = 0.0;
+
+		    if (totalSeats > 0) {
+		        occupancy = (bookedCount * 100.0) / totalSeats;
+		    }
+		    Map<String, Object> data = new HashMap<>();
+
+		    data.put("totalSeats", totalSeats);
+		    data.put("availableSeats", availableCount);
+		    data.put("bookedSeats", bookedCount);
+		    data.put("occupancyPercentage", occupancy);
+
+		    ResponseStructure<Map<String, Object>> structure = new ResponseStructure<>();
+
+		    structure.setMessage("SHOW OCCUPANCY FETCHED SUCCESSFULLY");
+		    structure.setData(data);
+		    return structure;
+		}
+		public ResponseStructure<List<Seat>> getSeatLayout(long showId) {
+
+		    if (!showRepo.existsById(showId)) {
+		        throw new ShowNotFoundException("SHOW NOT FOUND");
+		    }
+
+		    List<Seat> seats = seatRepo.findByShow_Id(showId);
+
+		    if (seats.isEmpty()) {
+		        throw new SeatNotFoundException("NO SEATS FOUND FOR THIS SHOW");
+		    }
+
+		    ResponseStructure<List<Seat>> structure = new ResponseStructure<>();
+
+		    structure.setMessage("SHOW SEAT LAYOUT FETCHED SUCCESSFULLY");
+		    structure.setData(seats);
+
+		    return structure;
+		}
 }
