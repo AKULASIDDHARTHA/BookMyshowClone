@@ -212,5 +212,26 @@ public class TheaterController {
       return ResponseEntity.ok(tser.getSeatLayout(showId));
   }
   
+  @GetMapping("/theater/show/bookedSeats")
+  public ResponseEntity<ResponseStructure<List<Seat>>> getBookedSeats(
+          @RequestParam long showId) {
+
+      return ResponseEntity.ok(tser.getBookedSeats(showId));
+  }
+  @GetMapping("/theater/show/lockedSeats")
+  public ResponseEntity<ResponseStructure<List<String>>> getLockedSeats(
+          @RequestParam long showId) {
+
+      return ResponseEntity.ok(tser.getLockedSeats(showId));
+  }
+  
+  @GetMapping("/theater/show/seatStatus")
+  public ResponseEntity<ResponseStructure<List<Seat>>> getSeatsByStatus(
+          @RequestParam long showId,
+          @RequestParam String status) {
+
+      return ResponseEntity.ok(tser.getSeatsByStatus(showId, status));
+  }
+  
  }
 	

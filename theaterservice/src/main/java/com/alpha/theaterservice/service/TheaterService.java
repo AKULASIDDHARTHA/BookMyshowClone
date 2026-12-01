@@ -6,9 +6,11 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 
 import org.apache.catalina.connector.Response;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.HttpStatusCode;
 import org.springframework.http.ResponseEntity;
@@ -54,6 +56,9 @@ public class TheaterService {
 	
 	@Autowired
 	private SeatRepository seatRepo; 
+	
+	@Autowired
+	private StringRedisTemplate redisTemplate;
 
 
 	public ResponseEntity<ResponseStructure<Theater>> createTheaterAccount(CreateTheaterDto createTheaterDto) {
@@ -582,6 +587,71 @@ public List<Seat> generateSeats(int capacity, Show show) {
 		    ResponseStructure<List<Seat>> structure = new ResponseStructure<>();
 
 		    structure.setMessage("SHOW SEAT LAYOUT FETCHED SUCCESSFULLY");
+		    structure.setData(seats);
+
+		    return structure;
+		}
+		
+		public ResponseStructure<List<Seat>> getBookedSeats(long showId) {
+
+		    if (!showRepo.existsById(showId)) {
+		        throw new ShowNotFoundException("SHOW NOT FOUND");
+		    }
+
+		    List<Seat> seats = seatRepo.findByShow_IdAndStatus(showId, "BOOKED");
+
+		    if (seats.isEmpty()) {
+		        throw new SeatNotFoundException("NO BOOKED SEATS FOUND");
+		    }
+
+		    ResponseStructure<List<Seat>> structure = new ResponseStructure<>();
+
+		    structure.setMessage("BOOKED SEATS FETCHED SUCCESSFULLY");
+		    structure.setData(seats);
+
+		    return structure;
+		}
+		
+		public ResponseStructure<List<String>> getLockedSeats(long showId) {
+
+		    if (!showRepo.existsById(showId)) {
+		        throw new ShowNotFoundException("SHOW NOT FOUND");
+		    }
+
+		    Set<String> keys = redisTemplate	.keys("lockseat:" + showId + ":*");
+
+		    List<String> lockedSeats = new ArrayList<>();
+
+		    if (keys != null) {
+		        for (String key : keys) {
+		            String seatNumber = key.substring(key.lastIndexOf(":") + 1);
+		            lockedSeats.add(seatNumber);
+		        }
+		    }
+
+		    ResponseStructure<List<String>> structure = new ResponseStructure<>();
+
+		    structure.setMessage("LOCKED SEATS FETCHED SUCCESSFULLY");
+		    structure.setData(lockedSeats);
+
+		    return structure;
+		}
+		
+		public ResponseStructure<List<Seat>> getSeatsByStatus(long showId, String status) {
+
+		    if (!showRepo.existsById(showId)) {
+		        throw new ShowNotFoundException("SHOW NOT FOUND");
+		    }
+
+		    List<Seat> seats = seatRepo.findByShow_IdAndStatus(showId, status);
+
+		    if (seats.isEmpty()) {
+		        throw new SeatNotFoundException("NO SEATS FOUND WITH THIS STATUS");
+		    }
+
+		    ResponseStructure<List<Seat>> structure = new ResponseStructure<>();
+
+		    structure.setMessage("SEATS FETCHED SUCCESSFULLY");
 		    structure.setData(seats);
 
 		    return structure;
