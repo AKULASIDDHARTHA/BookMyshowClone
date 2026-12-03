@@ -13,6 +13,8 @@ import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 
 import com.alpha.customerservice.dto.ResponseStructure;
+
+import jakarta.validation.ConstraintViolationException;
 @RestControllerAdvice
 public class GlobalExceptionHandler {
 
@@ -125,6 +127,19 @@ public class GlobalExceptionHandler {
     	responseStructure.setData(map);
     	return responseStructure;
    }
+    
+    @ExceptionHandler(ConstraintViolationException.class)
+    public ResponseEntity<ResponseStructure<String>> handleConstraintViolation(
+            ConstraintViolationException ex) {
+
+        ResponseStructure<String> response = new ResponseStructure<>();
+
+        response.setStatuscode(400);
+        response.setMessage("Data Validation Failed");
+        response.setData(ex.getMessage());
+
+        return new ResponseEntity<>(response, HttpStatus.BAD_REQUEST);
+    }
    
 }
     

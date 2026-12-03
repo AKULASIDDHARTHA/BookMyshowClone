@@ -2,14 +2,29 @@ package com.alpha.theaterservice.dto;
 
 import com.alpha.theaterservice.entity.Address;
 
-public class CreateTheaterDto {
+import jakarta.validation.constraints.Email;
+import jakarta.validation.constraints.Max;
+import jakarta.validation.constraints.Min;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Positive;
 
+public class CreateTheaterDto {
+	@NotBlank(message = "Theater name is required")
     private String name;
+	@NotBlank(message = "Description is required")
     private String description;
+	@NotBlank(message = "City is required")
     private String city;
+	@Min(value = 6000000000L, message = "Enter a valid 10-digit contact number")
+	@Max(value = 9999999999L, message = "Enter a valid 10-digit contact number")
     private long contactnumber;
+	@NotBlank(message = "Email is required")
+	@Email(message = "Enter a valid email,email should contain @gmail.com")
     private String mailid;
+	@Positive(message = "Total screens must be greater than 0")
     private int totalscreens;
+	@NotNull(message = "Address is required")
     private Address address;
 	public CreateTheaterDto() {
 		super();

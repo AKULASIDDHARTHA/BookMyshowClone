@@ -22,6 +22,7 @@ import com.alpha.theaterservice.dto.CreateShowDto;
 import com.alpha.theaterservice.dto.CreateTheaterDto;
 import com.alpha.theaterservice.dto.ResponseStructure;
 import com.alpha.theaterservice.dto.UpdateShowDto;
+import com.alpha.theaterservice.dto.UpdateTheaterDto;
 import com.alpha.theaterservice.entity.Movie;
 import com.alpha.theaterservice.entity.Seat;
 import com.alpha.theaterservice.entity.Show;
@@ -291,7 +292,7 @@ public List<Seat> generateSeats(int capacity, Show show) {
 
 	    List<Movie> movies = movieRepo.findByTitleContainsIgnoreCase(moviename);
 
-	    if (movies.isEmpty()) {
+	    if (movies.isEmpty()) {	
 	        throw new MovieNotFoundException("MOVIES NOT FOUND");
 	    }
 
@@ -354,31 +355,49 @@ public List<Seat> generateSeats(int capacity, Show show) {
 	    return seatRepo.saveAll(seats);
 	}
 	
-	public ResponseStructure<Theater> updateTheater(long theaterid, CreateTheaterDto dto) {
 
-	    Theater theater = theaterRepo.findById(theaterid)
-	            .orElseThrow(() ->
-	                new TheaterNotFoundException("THEATER NOT FOUND"));
+public ResponseStructure<Theater> updateTheater(
+        long theaterid, UpdateTheaterDto dto) {
 
-	    theater.setName(dto.getName());
-	    theater.setDescription(dto.getDescription());
-	    theater.setCity(dto.getCity());
-	    theater.setContactnumber(dto.getContactnumber());
-	    theater.setMailid(dto.getMailid());
-	    theater.setTotalscreens(dto.getTotalscreens());
-	    theater.setAddress(dto.getAddress());
+    Theater theater = theaterRepo.findById(theaterid)
+            .orElseThrow(() ->
+                new TheaterNotFoundException("THEATER NOT FOUND"));
 
-	    theaterRepo.save(theater);
+    if (dto.getName() != null) {
+        theater.setName(dto.getName());
+    }
 
-	    ResponseStructure<Theater> response = new ResponseStructure<>();
+    if (dto.getDescription() != null) {
+        theater.setDescription(dto.getDescription());
+    }
 
-	    response.setStatuscode(200);
-	    response.setMessage("THEATER DETAILS UPDATED SUCCESSFULLY");
-	    response.setData(theater);
+    if (dto.getCity() != null) {
+        theater.setCity(dto.getCity());
+    }
 
-	    return response;
-	}
-	
+    if (dto.getContactnumber() != null) {
+        theater.setContactnumber(dto.getContactnumber());
+    }
+
+    if (dto.getMailid() != null) {
+        theater.setMailid(dto.getMailid());
+    }
+
+    if (dto.getTotalscreens() != null) {
+        theater.setTotalscreens(dto.getTotalscreens());
+    }
+
+    theaterRepo.save(theater);
+
+    ResponseStructure<Theater> response = new ResponseStructure<>();
+
+    response.setStatuscode(200);
+    response.setMessage("THEATER DETAILS UPDATED SUCCESSFULLY");
+    response.setData(theater);
+
+    return response;
+}
+
 	
 	// Delete Show by showid and theater id
 		public ResponseEntity<ResponseStructure<Show>> deleteShow(long theaterId, long showId) {

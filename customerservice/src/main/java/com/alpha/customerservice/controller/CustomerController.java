@@ -2,8 +2,11 @@ package com.alpha.customerservice.controller;
 
 import java.util.List;
 
+
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
+import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -23,6 +26,10 @@ import com.alpha.customerservice.entity.Ticket;
 import com.alpha.customerservice.service.CustomerService;
 
 import jakarta.validation.Valid;
+import jakarta.validation.constraints.NotBlank;
+
+
+@Validated
 @RestController
 public class CustomerController {
 
@@ -52,7 +59,7 @@ public class CustomerController {
     }
     
     @GetMapping("/customer/findmovie")
-    public List<MovieDto> findMovieByName(@RequestParam String moviename){
+    public List<MovieDto> findMovieByName( @NotBlank(message = "Movie title cannot be empty")@RequestParam String moviename){
     	return customerservice.findMovieByName(moviename);
     }
     
@@ -74,7 +81,7 @@ public class CustomerController {
     
     @PostMapping("/customer/bookseat")
     public ResponseEntity<ConfirmTicketDto> bookSeats(
-            @RequestBody BookSeatDto dto) {
+            @Valid @RequestBody BookSeatDto dto) {
 
         ConfirmTicketDto result = customerservice.bookSeats(
                 dto.getCustomerId(),
