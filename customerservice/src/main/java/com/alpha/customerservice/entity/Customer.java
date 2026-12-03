@@ -1,11 +1,15 @@
 package com.alpha.customerservice.entity;
 import java.util.List;
 
+import org.hibernate.annotations.AnyDiscriminator;
+
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.OneToMany;
+import jakarta.validation.constraints.Max;
+import jakarta.validation.constraints.Min;
 
 @Entity
 public class Customer {

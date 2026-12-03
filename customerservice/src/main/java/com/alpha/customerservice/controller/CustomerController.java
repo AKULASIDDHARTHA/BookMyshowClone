@@ -21,6 +21,8 @@ import com.alpha.customerservice.dto.SeatDto;
 import com.alpha.customerservice.entity.Customer;
 import com.alpha.customerservice.entity.Ticket;
 import com.alpha.customerservice.service.CustomerService;
+
+import jakarta.validation.Valid;
 @RestController
 public class CustomerController {
 
@@ -29,7 +31,7 @@ public class CustomerController {
 
     @PostMapping("/customer/createAccount")
     public ResponseEntity<ResponseStructure<Customer>> create(
-            @RequestBody CreateCustomerDto c) {
+            @RequestBody  @Valid CreateCustomerDto c) {
 
         System.out.println("Customer Registered");
 
