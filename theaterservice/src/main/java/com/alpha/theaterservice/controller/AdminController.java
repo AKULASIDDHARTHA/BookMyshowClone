@@ -16,8 +16,11 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.alpha.theaterservice.dto.CreateMovieDto;
 import com.alpha.theaterservice.dto.ResponseStructure;
+import com.alpha.theaterservice.dto.UpdateMovieDto;
 import com.alpha.theaterservice.entity.Movie;
 import com.alpha.theaterservice.service.AdminService;
+
+import jakarta.validation.Valid;
 
 @RestController
 public class AdminController {
@@ -28,7 +31,7 @@ public class AdminController {
  
     @PostMapping("/admin/createMovie")
     public ResponseEntity<ResponseStructure<Movie>> createMovie(
-            @RequestBody CreateMovieDto t) {
+          @Valid  @RequestBody CreateMovieDto t) {
 
         return adminser.createMovie(t);
     }
@@ -57,7 +60,7 @@ public class AdminController {
     
     @PutMapping("/admin/movie/update")
     public ResponseEntity<ResponseStructure<Movie>> updateMovie(
-            @RequestBody CreateMovieDto dto) {
+          @Valid  @RequestBody UpdateMovieDto dto) {
 
         ResponseStructure<Movie> response = adminser.updateMovie(dto);
 

@@ -33,6 +33,9 @@ import com.alpha.theaterservice.service.TheaterService;
 
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotEmpty;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Positive;
 
 @Validated
 @RestController
@@ -109,8 +112,8 @@ public class TheaterController {
 	}
 
 	@GetMapping("/customer/buytickets")
-	public ResponseEntity<ResponseStructure<List<Show>>> buyTickets(@RequestParam String moviename,
-			@RequestParam String language, @RequestParam LocalDate date) {
+	public ResponseEntity<ResponseStructure<List<Show>>> buyTickets( @NotBlank(message = "Movie name is required")	   @RequestParam String moviename,
+			 @NotBlank(message = "Language is required")	@RequestParam String language,     @NotNull(message = "Date is required") @RequestParam LocalDate date) {
 		return tser.buyTickets(moviename, language, date);
 	}
 
@@ -120,7 +123,7 @@ public class TheaterController {
 	}
 
 	@PostMapping("/shows/seats/lock")
-	public ResponseEntity<List<Seat>> lockSeats(@RequestParam long showId, @RequestBody List<String> seatNumbers) {
+	public ResponseEntity<List<Seat>> lockSeats( @Positive(message = "Show ID must be greater than 0") @RequestParam long showId,   @NotEmpty(message = "Please select at least one seat") @RequestBody List<@NotBlank(message = "Seat number cannot be blank")String> seatNumbers) {
 
 		List<Seat> seats = tser.lockSeats(showId, seatNumbers);
 

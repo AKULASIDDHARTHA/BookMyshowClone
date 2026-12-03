@@ -11,9 +11,12 @@ import org.springframework.stereotype.Service;
 
 import com.alpha.theaterservice.dto.CreateMovieDto;
 import com.alpha.theaterservice.dto.ResponseStructure;
+import com.alpha.theaterservice.dto.UpdateMovieDto;
 import com.alpha.theaterservice.entity.Movie;
 import com.alpha.theaterservice.exception.MovieNotFoundException;
 import com.alpha.theaterservice.repository.MovieRepository;
+
+import jakarta.validation.Valid;
 
 @Service
 public class AdminService {
@@ -82,7 +85,7 @@ public class AdminService {
     }
     
 
-    public ResponseStructure<Movie> updateMovie(CreateMovieDto dto) {
+    public ResponseStructure<Movie> updateMovie(@Valid UpdateMovieDto dto) {
 
         Movie movie = movieRepo.findById((long) dto.getId())
                 .orElseThrow(() ->
