@@ -10,6 +10,7 @@ import java.util.Set;
 import java.util.stream.Collectors;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.http.HttpEntity;
@@ -57,6 +58,9 @@ public class CustomerService {
 
 	@Autowired
 	private RestTemplate restTemplate;
+	
+	@Value("${theater.service.url}")
+	private String theaterServiceUrl;
 
     //create
     public ResponseEntity<ResponseStructure<Customer>> createCustomerAccount(
@@ -125,8 +129,7 @@ public class CustomerService {
 	
 	public List<MovieDto> findMovieByName(String moviename) {
 
-	    String url = "http://localhost:8080/findmovie?moviename=" + moviename;
-
+		String url = theaterServiceUrl + "/findmovie?moviename=" + moviename;
 	    try {
 	        ResponseEntity<ResponseStructure<List<MovieDto>>> response =
 	                restTemplate.exchange(
@@ -144,8 +147,8 @@ public class CustomerService {
 
 	public List<SeatDto> selectSeat(long showId) {
 
-	    String url = "http://localhost:8080/shows/seats/available?showId=" + showId;
-	    try {
+		String url = theaterServiceUrl + "/shows/seats/available?showId=" + showId;
+		try {
 
 	        ResponseEntity<List<SeatDto>> response =
 	                restTemplate.exchange(
@@ -173,8 +176,8 @@ public ConfirmTicketDto bookSeats(long customerId, long showId, List<String> sea
     try {
 
         // 2. Get show details
-        String showUrl =
-                "http://localhost:8080/theater/findshow?id=" + showId;
+    	String showUrl =
+    	        theaterServiceUrl + "/theater/findshow?id=" + showId;
 
         ResponseEntity<ResponseStructure<ShowDto>> showResponse =
                 restTemplate.exchange(
@@ -188,7 +191,7 @@ public ConfirmTicketDto bookSeats(long customerId, long showId, List<String> sea
 
         // 3. Get available seats from Theater Service
         String seatUrl =
-                "http://localhost:8080/shows/seats/available?showId=" + showId;
+                theaterServiceUrl + "/shows/seats/available?showId=" + showId;
 
         ResponseEntity<List<SeatDto>> seatResponse =
                 restTemplate.exchange(
@@ -323,9 +326,8 @@ public ConfirmTicketDto bookSeats(long customerId, long showId, List<String> sea
 	
 	public List<SeatDto> availableSeats(long showId) {
 
-	    String url =
-	        "http://localhost:8080/shows/seats/available?showId=" + showId;
-
+		String url =
+			    theaterServiceUrl + "/shows/seats/available?showId=" + showId;
 	    ResponseEntity<List<SeatDto>> response =
 	        restTemplate.exchange(
 	            url,
@@ -422,7 +424,7 @@ public ConfirmTicketDto bookSeats(long customerId, long showId, List<String> sea
 	                }
 
 	                String seatUrl =
-	                        "http://localhost:8080/shows/seats/lock?showId="
+	                        theaterServiceUrl + "/shows/seats/lock?showId="
 	                                + dto.getShowId();
 
 	                HttpEntity<List<String>> request =
