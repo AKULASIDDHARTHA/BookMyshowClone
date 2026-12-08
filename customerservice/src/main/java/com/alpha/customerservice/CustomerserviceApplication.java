@@ -13,7 +13,6 @@ public class CustomerserviceApplication {
 	public static void main(String[] args) {
 		SpringApplication.run(CustomerserviceApplication.class, args);
 	}
-
 	@Bean
 	public RestTemplate getRestTemplate() {
 		return new RestTemplate();

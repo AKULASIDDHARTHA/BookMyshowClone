@@ -17,6 +17,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.server.ResponseStatusException;
 
 import com.alpha.theaterservice.dto.CreateShowDto;
 import com.alpha.theaterservice.dto.CreateTheaterDto;
@@ -306,11 +307,48 @@ public List<Seat> generateSeats(int capacity, Show show) {
 
 	public ResponseEntity<ResponseStructure<List<Show>>> buyTickets(
 	        String moviename, String language, LocalDate date) {
+	    return buyTickets(null, moviename, language, date);
+	}
 
-	    List<Show> shows = showRepo
-	            .findByTitleContainingIgnoreCaseAndLanguageIgnoreCaseAndDate(
-	                    moviename, language, date);
+	public ResponseEntity<ResponseStructure<List<Show>>> buyTickets(
+	        Long movieId, String moviename, String language, LocalDate date) {
 
+	    List<Show> shows;
+	    if (movieId != null) {
+	        if (!movieRepo.existsById(movieId)) {
+	            throw new MovieNotFoundException("MOVIE NOT FOUND");
+	        }
+	        shows = showRepo.findByMovie_Id(movieId);
+	        if (date != null) {
+	            shows = shows.stream()
+	                    .filter(show -> date.equals(show.getDate()))
+	                    .toList();
+	        }
+	        if (language != null && !language.isBlank()) {
+	            String requestedLanguage = language.trim();
+	            shows = shows.stream()
+	                    .filter(show -> show.getLanguage() != null
+	                            && java.util.Arrays.stream(show.getLanguage().split(","))
+	                                    .map(String::trim)
+	                                    .anyMatch(value -> value.equalsIgnoreCase(requestedLanguage)))
+	                    .toList();
+	        }
+    } else {
+	        if (moviename == null || moviename.isBlank()
+	                || language == null || language.isBlank() || date == null) {
+	            throw new ResponseStatusException(
+	                    HttpStatus.BAD_REQUEST,
+	                    "Provide movieId or movie name, language, and date");
+	        }
+	        shows = showRepo
+	                .findByTitleContainingIgnoreCaseAndLanguageContainingIgnoreCaseAndDate(
+	                        moviename, language, date);
+    }
+
+	    return showSearchResponse(shows);
+    }
+
+	private ResponseEntity<ResponseStructure<List<Show>>> showSearchResponse(List<Show> shows) {
 	    ResponseStructure<List<Show>> response = new ResponseStructure<>();
 	    response.setStatuscode(HttpStatus.OK.value());
 	    response.setMessage("AVAILABLE SHOWS");

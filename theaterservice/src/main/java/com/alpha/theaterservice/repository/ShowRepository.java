@@ -19,7 +19,8 @@ public interface ShowRepository extends JpaRepository<Show, Long> {
             LocalTime time,
             int screenno,
             long theaterId);
-    List<Show> findByTitleContainingIgnoreCaseAndLanguageIgnoreCaseAndDate(
+    List<Show> findByMovie_Id(long movieId);
+    List<Show> findByTitleContainingIgnoreCaseAndLanguageContainingIgnoreCaseAndDate(
             String title,
             String language,
             LocalDate date);

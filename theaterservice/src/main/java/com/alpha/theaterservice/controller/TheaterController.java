@@ -102,7 +102,7 @@ public class TheaterController {
 	}
 
 	@PutMapping("/theater/updateShow")
-	public ResponseEntity<ResponseStructure<Show>> updateShow(   @RequestParam Long id,@Valid @RequestBody UpdateShowDto dto) {
+	public ResponseEntity<ResponseStructure<Show>> updateShow(@RequestParam Long id,@Valid @RequestBody UpdateShowDto dto) {
 		return tser.updateShow(id, dto);
 	}
 
@@ -112,9 +112,12 @@ public class TheaterController {
 	}
 
 	@GetMapping("/customer/buytickets")
-	public ResponseEntity<ResponseStructure<List<Show>>> buyTickets( @NotBlank(message = "Movie name is required")	   @RequestParam String moviename,
-			 @NotBlank(message = "Language is required")	@RequestParam String language,     @NotNull(message = "Date is required") @RequestParam LocalDate date) {
-		return tser.buyTickets(moviename, language, date);
+	public ResponseEntity<ResponseStructure<List<Show>>> buyTickets(
+			@RequestParam(required = false) String moviename,
+			@RequestParam(required = false) String language,
+			@RequestParam(required = false) LocalDate date,
+			@RequestParam(required = false) Long movieId) {
+		return tser.buyTickets(movieId, moviename, language, date);
 	}
 
 	@GetMapping("/shows/seats/available")
